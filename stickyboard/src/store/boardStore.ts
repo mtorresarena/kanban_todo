@@ -18,6 +18,11 @@ interface BoardState {
     createLabel: (name: string, color: string) => Promise<void>
     updateLabel: (id: string, name: string, color: string) => Promise<void>
     deleteLabel: (id: string) => Promise<void>
+
+    createColumn: (name: string, colorAccent: string) => Promise<void>
+    updateColumn: (id: string, name: string, colorAccent: string) => Promise<void>
+    deleteColumn: (id: string) => Promise<void>
+    reorderColumns: (orderedIds: string[]) => Promise<void>
 }
 
 export const useBoardStore = create<BoardState>((set, get) => ({
@@ -88,11 +93,12 @@ export const useBoardStore = create<BoardState>((set, get) => ({
     refresh: async () => {
         const id = get().activeBoardId
         if (!id) return
-        const [notes, labels] = await Promise.all([
+        const [columns, notes, labels] = await Promise.all([
+            window.api.columns.getByBoard(id),
             window.api.notes.getByBoard(id),
             window.api.labels.getByBoard(id)
         ])
-        set({ notes, labels })
+        set({ columns, notes, labels })
     },
 
     createLabel: async (name, color) => {
@@ -109,6 +115,30 @@ export const useBoardStore = create<BoardState>((set, get) => ({
 
     deleteLabel: async (labelId) => {
         await window.api.labels.delete(labelId)
+        await get().refresh()
+    },
+
+    createColumn: async (name, colorAccent) => {
+        const id = get().activeBoardId
+        if (!id) return
+        await window.api.columns.create(id, name, colorAccent)
+        await get().refresh()
+    },
+
+    updateColumn: async (columnId, name, colorAccent) => {
+        await window.api.columns.update(columnId, name, colorAccent)
+        await get().refresh()
+    },
+
+    deleteColumn: async (columnId) => {
+        await window.api.columns.delete(columnId)
+        await get().refresh()
+    },
+
+    reorderColumns: async (orderedIds) => {
+        const id = get().activeBoardId
+        if (!id) return
+        await window.api.columns.reorder(id, orderedIds)
         await get().refresh()
     }
 }))

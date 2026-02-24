@@ -6,6 +6,8 @@ import { useUndoStore } from '../../store/undoStore'
 import { Note, Label, Column, NOTE_COLORS, NoteColor, getContrastColor } from '../../types/domain'
 import { ChecklistItem } from '../../types/domain'
 import LabelManagerModal from './LabelManagerModal'
+import ReactMarkdown from 'react-markdown'
+import remarkGfm from 'remark-gfm'
 
 function useDebounce<T>(value: T, delay: number): T {
     const [debounced, setDebounced] = useState(value)
@@ -31,6 +33,7 @@ export default function DetailPanel() {
     // Local state for editing
     const [title, setTitle] = useState('')
     const [description, setDescription] = useState('')
+    const [isEditingDesc, setIsEditingDesc] = useState(false)
     const [checklist, setChecklist] = useState<ChecklistItem[]>([])
     const [newItemText, setNewItemText] = useState('')
     const [isLabelManagerOpen, setIsLabelManagerOpen] = useState(false)
@@ -240,13 +243,30 @@ export default function DetailPanel() {
                     {/* Description */}
                     <div className="panel-field">
                         <label className="panel-label-text">Descripción</label>
-                        <textarea
-                            className="panel-description"
-                            value={description}
-                            onChange={(e) => setDescription(e.target.value)}
-                            placeholder="Añade una descripción (Markdown soportado)…"
-                            rows={4}
-                        />
+                        {isEditingDesc ? (
+                            <textarea
+                                className="panel-description"
+                                value={description}
+                                onChange={(e) => setDescription(e.target.value)}
+                                onBlur={() => setIsEditingDesc(false)}
+                                autoFocus
+                                placeholder="Añade una descripción (Markdown soportado)…"
+                                rows={4}
+                            />
+                        ) : (
+                            <div
+                                className="panel-description-preview markdown-body"
+                                onClick={() => setIsEditingDesc(true)}
+                            >
+                                {description ? (
+                                    <ReactMarkdown remarkPlugins={[remarkGfm]}>
+                                        {description}
+                                    </ReactMarkdown>
+                                ) : (
+                                    <span className="placeholder-text">Añade una descripción (Markdown soportado)… Haz clic aquí para editar.</span>
+                                )}
+                            </div>
+                        )}
                     </div>
 
                     {/* Checklist */}
@@ -454,6 +474,25 @@ export default function DetailPanel() {
           line-height: 1.5;
         }
         .panel-description:focus { border-color: var(--color-primary); }
+        .panel-description-preview {
+          width: 100%; border: 1px solid transparent;
+          border-radius: 8px; padding: 8px 10px;
+          font-size: 13px; font-family: var(--font-sans);
+          color: var(--color-text); cursor: text;
+          min-height: 80px; line-height: 1.5;
+        }
+        .panel-description-preview:hover { border-color: var(--color-border); }
+        .panel-description-preview p { margin: 0 0 8px 0; }
+        .panel-description-preview p:last-child { margin-bottom: 0; }
+        .panel-description-preview ul, .panel-description-preview ol { margin: 0 0 8px 0; padding-left: 20px; }
+        .panel-description-preview a { color: var(--color-primary); text-decoration: none; }
+        .panel-description-preview a:hover { text-decoration: underline; }
+        .panel-description-preview code { background: #E5E3DD; padding: 2px 4px; border-radius: 4px; font-family: monospace; font-size: 12px; }
+        .panel-description-preview pre { background: #1E1E1E; color: #D4D4D4; padding: 8px; border-radius: 6px; overflow-x: auto; margin: 0 0 8px 0; }
+        .panel-description-preview pre code { background: transparent; padding: 0; color: #D4D4D4; }
+        .panel-description-preview input[type="checkbox"] { margin-right: 6px; }
+        .panel-description-preview blockquote { border-left: 3px solid #ccc; margin: 0 0 8px 0; padding-left: 10px; color: var(--color-muted); font-style: italic; }
+        .placeholder-text { color: var(--color-muted); font-style: italic; }
 
         .panel-input {
           border: 1px solid var(--color-border); border-radius: 8px;

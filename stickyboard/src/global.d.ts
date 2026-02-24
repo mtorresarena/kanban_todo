@@ -37,6 +37,10 @@ declare global {
             columns: {
                 getByBoard: (boardId: string) => Promise<Column[]>
                 setWipLimit: (id: string, limit: number | null) => Promise<void>
+                create: (boardId: string, name: string, colorAccent: string) => Promise<Column>
+                update: (id: string, name: string, colorAccent: string) => Promise<void>
+                delete: (id: string) => Promise<void>
+                reorder: (boardId: string, orderedIds: string[]) => Promise<void>
             }
             notes: {
                 getByBoard: (boardId: string) => Promise<Note[]>
@@ -48,6 +52,7 @@ declare global {
                 restore: (id: string) => Promise<void>
                 getArchived: (boardId: string) => Promise<Note[]>
                 search: (boardId: string, query: string) => Promise<Note[]>
+                searchAll: (query: string) => Promise<Note[]>
                 reorder: (columnId: string, orderedIds: string[]) => Promise<void>
                 quickCreate: (title: string, columnId: string) => Promise<Note>
             }

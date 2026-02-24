@@ -1,28 +1,41 @@
+import { useState } from 'react'
 import { useBoardStore } from '../../store/boardStore'
 import { useUIStore } from '../../store/uiStore'
+import ColumnManagerModal from './ColumnManagerModal'
 
 interface Props {
-    boardId: string
+  boardId: string
 }
 
 export default function BoardHeader({ boardId }: Props) {
-    const { boards, activeBoardId } = useBoardStore()
-    const { openSearch } = useUIStore()
-    const board = boards.find((b) => b.id === activeBoardId)
+  const { boards, activeBoardId } = useBoardStore()
+  const { openSearch } = useUIStore()
+  const [isColumnManagerOpen, setIsColumnManagerOpen] = useState(false)
+  const board = boards.find((b) => b.id === activeBoardId)
 
-    return (
-        <header className="board-header">
-            <div className="board-header-left">
-                <h1 className="board-title">{board?.name ?? 'Tablero'}</h1>
-            </div>
-            <div className="board-header-right">
-                <button className="board-header-btn" onClick={openSearch} title="Buscar (Ctrl+F)">
-                    🔍
-                </button>
-                <div className="board-header-avatar">MT</div>
-            </div>
+  return (
+    <header className="board-header">
+      <div className="board-header-left">
+        <h1 className="board-title">{board?.name ?? 'Tablero'}</h1>
+      </div>
+      <div className="board-header-right">
+        <button className="board-header-btn" onClick={() => setIsColumnManagerOpen(true)} title="Administrar Columnas">
+          ⚙️
+        </button>
+        <button className="board-header-btn" onClick={openSearch} title="Buscar (Ctrl+F)">
+          🔍
+        </button>
+        <div className="board-header-avatar">MT</div>
+      </div>
 
-            <style>{`
+      {isColumnManagerOpen && (
+        <ColumnManagerModal
+          boardId={boardId}
+          onClose={() => setIsColumnManagerOpen(false)}
+        />
+      )}
+
+      <style>{`
         .board-header {
           display: flex;
           align-items: center;
@@ -57,6 +70,6 @@ export default function BoardHeader({ boardId }: Props) {
           display: flex; align-items: center; justify-content: center;
         }
       `}</style>
-        </header>
-    )
+    </header>
+  )
 }

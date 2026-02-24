@@ -24,10 +24,8 @@ export const useNoteStore = create<NoteState>((set) => ({
 
         let noteColor = 'yellow'
         const col = columns.find(c => c.id === columnId)
-        if (col) {
-            if (col.order === 0) noteColor = 'yellow'
-            else if (col.order === 1) noteColor = 'blue'
-            else if (col.isDone || col.order >= 2) noteColor = 'pink'
+        if (col && col.colorAccent) {
+            noteColor = col.colorAccent
         }
 
         const note = await window.api.notes.create({
@@ -45,10 +43,8 @@ export const useNoteStore = create<NoteState>((set) => ({
 
         let noteColor = 'yellow'
         const col = columns.find(c => c.id === columnId)
-        if (col) {
-            if (col.order === 0) noteColor = 'yellow'
-            else if (col.order === 1) noteColor = 'blue'
-            else if (col.isDone || col.order >= 2) noteColor = 'pink'
+        if (col && col.colorAccent) {
+            noteColor = col.colorAccent
         }
 
         await window.api.notes.move(noteId, columnId, order)

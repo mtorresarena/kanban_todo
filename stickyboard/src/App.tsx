@@ -11,28 +11,39 @@ import DetailPanel from './components/DetailPanel/DetailPanel'
 import SettingsView from './components/Settings/SettingsView'
 import HomeView from './components/Home/HomeView'
 import PlanView from './components/Plan/PlanView'
+import GlobalSearchModal from './components/Search/GlobalSearchModal'
 
 type Tab = 'home' | 'board' | 'plan' | 'settings'
 
 export default function App() {
     const { init, activeBoardId, isLoading } = useBoardStore()
-    const { openSearch, closeSearch, isSearchOpen } = useUIStore()
+    const { openSearch, closeSearch, isSearchOpen, openGlobalSearch, closeGlobalSearch, isGlobalSearchOpen, initTheme } = useUIStore()
     const { undo } = useUndoStore()
     const [activeTab, setActiveTab] = useState<Tab>('board')
 
     useEffect(() => {
+        initTheme()
         init()
-    }, [init])
+    }, [init, initTheme])
 
     // Global keyboard shortcuts
     const handleKeyDown = useCallback(
         (e: KeyboardEvent) => {
             const mod = e.ctrlKey || e.metaKey
-            if (mod && e.key === 'f') { e.preventDefault(); openSearch() }
-            if (mod && !e.shiftKey && e.key === 'z') { e.preventDefault(); undo() }
-            if (e.key === 'Escape' && isSearchOpen) closeSearch()
+            // Local Search Ctrl+F
+            if (mod && e.key.toLowerCase() === 'f') { e.preventDefault(); openSearch() }
+            // Global Search Ctrl+K
+            if (mod && e.key.toLowerCase() === 'k') { e.preventDefault(); openGlobalSearch() }
+            // Undo Ctrl+Z
+            if (mod && !e.shiftKey && e.key.toLowerCase() === 'z') { e.preventDefault(); undo() }
+
+            // ESC to close models
+            if (e.key === 'Escape') {
+                if (isGlobalSearchOpen) closeGlobalSearch()
+                else if (isSearchOpen) closeSearch()
+            }
         },
-        [openSearch, closeSearch, isSearchOpen, undo]
+        [openSearch, closeSearch, isSearchOpen, openGlobalSearch, closeGlobalSearch, isGlobalSearchOpen, undo]
     )
 
     useEffect(() => {
@@ -73,6 +84,7 @@ export default function App() {
 
             {/* Global overlays */}
             <SearchBar />
+            <GlobalSearchModal />
             <DetailPanel />
             <UndoToast />
 
