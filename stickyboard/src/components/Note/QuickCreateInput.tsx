@@ -55,21 +55,28 @@ export default function QuickCreateInput({ columnId, onDone }: Props) {
           gap: 4px;
         }
         .quick-create-input {
-          padding: 8px 10px;
+          padding: 10px 12px;
           border-radius: var(--radius-btn);
-          border: 1.5px solid var(--color-primary);
-          background: #fff;
+          border: 2px solid var(--color-primary);
+          background: var(--color-bg);
           font-family: var(--font-sans);
-          font-size: 13px;
+          font-size: 14px;
+          font-weight: 500;
           color: var(--color-text);
           outline: none;
-          box-shadow: 0 0 0 3px rgba(74,144,217,0.15);
+          box-shadow: 0 0 0 4px rgba(74,144,217,0.1);
           width: 100%;
+          transition: border-color 0.2s, box-shadow 0.2s;
+        }
+        .quick-create-input::placeholder {
+          color: var(--color-placeholder);
         }
         .quick-create-hint {
-          font-size: 10px;
+          font-size: 11px;
+          font-weight: 500;
           color: var(--color-muted);
           text-align: center;
+          margin-top: 2px;
         }
       `}</style>
         </div>

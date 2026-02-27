@@ -571,19 +571,45 @@ export default function DetailPanel() {
           flex-shrink: 0;
         }
         .panel-btn {
-          flex: 1; padding: 8px;
-          border: 1px solid var(--color-border); border-radius: 8px;
-          font-size: 12px; font-family: var(--font-sans);
-          cursor: pointer; background: #fff;
-          transition: background 0.12s, border-color 0.12s;
-          color: var(--color-text);
+          flex: 1; padding: 10px 12px;
+          border: none; border-radius: 8px;
+          font-size: 13px; font-weight: 600;
+          font-family: var(--font-sans);
+          cursor: pointer;
+          transition: background 0.15s, transform 0.1s, box-shadow 0.15s;
+          display: flex; align-items: center; justify-content: center; gap: 4px;
+        }
+        .panel-btn:active { transform: scale(0.97); }
+        .panel-btn--archive {
+          background: #FEF3C7; color: #92400E;
+          box-shadow: 0 1px 2px rgba(146, 64, 14, 0.1);
         }
         .panel-btn--archive:hover {
-          background: #FEF3C7; border-color: var(--color-warning);
+          background: #FDE68A; color: #78350F;
+          box-shadow: 0 2px 6px rgba(146, 64, 14, 0.18);
+        }
+        .panel-btn--delete {
+          background: #FEE2E2; color: #991B1B;
+          box-shadow: 0 1px 2px rgba(153, 27, 27, 0.1);
         }
         .panel-btn--delete:hover {
-          background: #FEE2E2; border-color: var(--color-danger);
-          color: var(--color-danger);
+          background: #FECACA; color: #7F1D1D;
+          box-shadow: 0 2px 6px rgba(153, 27, 27, 0.18);
+        }
+
+        /* Dark mode overrides */
+        [data-theme='dark'] .detail-panel { background: #1E1E1E; }
+        [data-theme='dark'] .panel-btn--archive {
+          background: rgba(254, 243, 199, 0.12); color: #FCD34D;
+        }
+        [data-theme='dark'] .panel-btn--archive:hover {
+          background: rgba(254, 243, 199, 0.2); color: #FBBF24;
+        }
+        [data-theme='dark'] .panel-btn--delete {
+          background: rgba(254, 226, 226, 0.12); color: #FCA5A5;
+        }
+        [data-theme='dark'] .panel-btn--delete:hover {
+          background: rgba(254, 226, 226, 0.2); color: #F87171;
         }
       `}</style>
         </>

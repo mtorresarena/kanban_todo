@@ -185,7 +185,9 @@ export default function LabelManagerModal({ isOpen, onClose }: Props) {
         .label-input { 
           width: 100%; border: 1px solid var(--color-border); border-radius: 8px; 
           padding: 8px 12px; font-size: 13px; outline: none; transition: border-color 0.15s;
+          color: var(--color-text); background: var(--color-bg); font-family: var(--font-sans);
         }
+        .label-input::placeholder { color: var(--color-muted); opacity: 0.7; }
         .label-input:focus { border-color: var(--color-primary); }
         
         .color-presets { display: flex; flex-wrap: wrap; gap: 6px; }
@@ -198,15 +200,25 @@ export default function LabelManagerModal({ isOpen, onClose }: Props) {
         
         .label-actions { display: flex; gap: 8px; margin-top: 4px; }
         .label-action-btn { 
-          flex: 1; padding: 6px 12px; border-radius: 6px; font-size: 12px; font-weight: 500;
-          cursor: pointer; background: #f0f0f0; border: none; color: var(--color-text);
+          flex: 1; padding: 8px 12px; border-radius: 6px; font-size: 13px; font-weight: 600;
+          cursor: pointer; background: #E5E3DD; border: none; color: #404040;
+          font-family: var(--font-sans); transition: background 0.15s, color 0.15s;
         }
-        .label-action-btn:hover { background: #e0e0e0; }
+        .label-action-btn:hover { background: #D4D0C8; color: #1A1A1A; }
         .label-action-btn.primary { background: var(--color-primary); color: white; }
         .label-action-btn.primary:hover { filter: brightness(0.9); }
         .label-action-btn:disabled { opacity: 0.5; cursor: not-allowed; }
         .full-width { width: 100%; }
         .label-empty { font-size: 12px; color: var(--color-muted); font-style: italic; }
+
+        /* Dark Mode Overrides */
+        [data-theme='dark'] .label-modal-content { background: #1A1A1A; border: 1px solid var(--color-border); }
+        [data-theme='dark'] .label-list-item:hover { background: #262626; }
+        [data-theme='dark'] .label-icon-btn:hover { background: #333333; }
+        [data-theme='dark'] .label-icon-btn.danger:hover { background: rgba(239, 68, 68, 0.2); }
+        [data-theme='dark'] .label-action-btn { background: #333333; color: #E5E5E5; }
+        [data-theme='dark'] .label-action-btn:hover { background: #404040; color: #FFFFFF; }
+        [data-theme='dark'] .label-action-btn.primary { background: var(--color-primary); color: white; }
       `}</style>
         </div>
     )
