@@ -16,7 +16,14 @@ const api = {
     columns: {
         getByBoard: (boardId: string) => ipcRenderer.invoke('columns:getByBoard', boardId),
         setWipLimit: (id: string, limit: number | null) =>
-            ipcRenderer.invoke('columns:setWipLimit', id, limit)
+            ipcRenderer.invoke('columns:setWipLimit', id, limit),
+        create: (boardId: string, name: string, colorAccent: string) =>
+            ipcRenderer.invoke('columns:create', boardId, name, colorAccent),
+        update: (id: string, name: string, colorAccent: string) =>
+            ipcRenderer.invoke('columns:update', id, name, colorAccent),
+        delete: (id: string) => ipcRenderer.invoke('columns:delete', id),
+        reorder: (boardId: string, orderedIds: string[]) =>
+            ipcRenderer.invoke('columns:reorder', boardId, orderedIds)
     },
 
     // ── Notes ─────────────────────────────────────────────────────────────────

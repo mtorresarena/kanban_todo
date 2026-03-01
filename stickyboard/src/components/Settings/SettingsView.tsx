@@ -81,7 +81,7 @@ export default function SettingsView() {
           margin-bottom: 12px; padding-left: 4px;
         }
         .settings-row {
-          background: #fff; padding: 16px;
+          background: var(--color-column-bg); padding: 16px;
           border-radius: 12px; border: 1px solid var(--color-border);
           display: flex; align-items: center; justify-content: space-between;
           margin-bottom: 8px; box-shadow: var(--shadow-card);

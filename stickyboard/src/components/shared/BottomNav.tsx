@@ -87,7 +87,7 @@ export default function BottomNav({ activeTab, onTabChange }: Props) {
           display: flex;
           align-items: center;
           height: 56px;
-          background: rgba(255,255,255,0.85);
+          background: var(--color-sidebar-bg);
           backdrop-filter: blur(12px);
           border-top: 1px solid var(--color-border);
           padding: 0 8px;

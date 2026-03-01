@@ -1,0 +1,24 @@
+{
+    "include": [
+        "electron/**/*"
+    ],
+    "compilerOptions": {
+        "baseUrl": ".",
+        "paths": {
+            "@electron/*": [
+                "electron/*"
+            ]
+        },
+        "outDir": "out/main",
+        "strict": true,
+        "module": "CommonJS",
+        "target": "ES2020",
+        "lib": [
+            "ES2020"
+        ],
+        "moduleResolution": "node",
+        "resolveJsonModule": true,
+        "esModuleInterop": true,
+        "skipLibCheck": true
+    }
+}

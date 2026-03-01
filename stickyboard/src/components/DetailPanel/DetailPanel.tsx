@@ -72,19 +72,23 @@ export default function DetailPanel() {
 
     const handleDelete = useCallback(async () => {
         if (!note) return
+        // Flush any pending debounced edits before destroying the note
+        await updateNote(note.id, { title, description })
         pushUndo({ type: 'delete', note })
         await deleteNote(note.id)
         closePanel()
         selectNote(null)
-    }, [note, pushUndo, deleteNote, closePanel, selectNote])
+    }, [note, title, description, updateNote, pushUndo, deleteNote, closePanel, selectNote])
 
     const handleArchive = useCallback(async () => {
         if (!note) return
+        // Flush any pending debounced edits before archiving
+        await updateNote(note.id, { title, description })
         pushUndo({ type: 'archive', note })
         await archiveNote(note.id)
         closePanel()
         selectNote(null)
-    }, [note, pushUndo, archiveNote, closePanel, selectNote])
+    }, [note, title, description, updateNote, pushUndo, archiveNote, closePanel, selectNote])
 
     const handleColorChange = useCallback(
         (color: NoteColor) => {
@@ -471,7 +475,7 @@ export default function DetailPanel() {
           font-size: 13px; font-family: var(--font-sans);
           color: var(--color-text); resize: vertical;
           outline: none; transition: border-color 0.15s;
-          line-height: 1.5;
+          line-height: 1.5; background: transparent;
         }
         .panel-description:focus { border-color: var(--color-primary); }
         .panel-description-preview {
@@ -499,6 +503,7 @@ export default function DetailPanel() {
           padding: 7px 10px; font-size: 13px;
           font-family: var(--font-sans); outline: none;
           transition: border-color 0.15s; width: 100%;
+          background: transparent; color: var(--color-text);
         }
         .panel-input:focus { border-color: var(--color-primary); }
 
@@ -551,7 +556,7 @@ export default function DetailPanel() {
         .checklist-input:focus {
           border-color: var(--color-primary);
           color: var(--color-text);
-          background: #fff;
+          background: var(--color-bg);
         }
 
         .panel-column-info {
@@ -599,6 +604,11 @@ export default function DetailPanel() {
 
         /* Dark mode overrides */
         [data-theme='dark'] .detail-panel { background: #1E1E1E; }
+        [data-theme='dark'] .checklist-item:hover { background: rgba(255,255,255,0.05); }
+        [data-theme='dark'] .panel-column-badge { background: #2A2A2A; color: var(--color-muted); }
+        [data-theme='dark'] .panel-description-preview code { background: #2A2A2A; color: var(--color-text); }
+        [data-theme='dark'] .panel-description-preview blockquote { border-color: #444; }
+        [data-theme='dark'] .checklist-progress-bar { background: #2A2A2A; }
         [data-theme='dark'] .panel-btn--archive {
           background: rgba(254, 243, 199, 0.12); color: #FCD34D;
         }

@@ -39,13 +39,12 @@ export const useNoteStore = create<NoteState>((set) => ({
     },
 
     moveNote: async (noteId, columnId, order) => {
-        const { columns } = useBoardStore.getState()
+        const { columns, notes } = useBoardStore.getState()
 
-        let noteColor = 'yellow'
         const col = columns.find(c => c.id === columnId)
-        if (col && col.colorAccent) {
-            noteColor = col.colorAccent
-        }
+        const currentNote = notes.find(n => n.id === noteId)
+        // Use column's colorAccent if set; otherwise preserve the note's current color
+        const noteColor = col?.colorAccent || currentNote?.noteColor || 'yellow'
 
         await window.api.notes.move(noteId, columnId, order)
         await window.api.notes.update(noteId, { noteColor })

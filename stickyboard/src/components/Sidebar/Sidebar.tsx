@@ -1,11 +1,16 @@
-import { useState } from 'react'
+import { useState, useRef } from 'react'
 import { useBoardStore } from '../../store/boardStore'
+import { useUIStore } from '../../store/uiStore'
 
 export default function Sidebar() {
-  const { boards, activeBoardId, setActiveBoard, createBoard } = useBoardStore()
+  const { boards, activeBoardId, setActiveBoard, createBoard, renameBoard } = useBoardStore()
+  const { theme, toggleTheme } = useUIStore()
 
   const [isCreating, setIsCreating] = useState(false)
   const [newBoardName, setNewBoardName] = useState('')
+  const [renamingId, setRenamingId] = useState<string | null>(null)
+  const [renameValue, setRenameValue] = useState('')
+  const renameRef = useRef<HTMLInputElement>(null)
 
   const handleCreateBoard = async () => {
     if (newBoardName.trim()) {
@@ -13,6 +18,19 @@ export default function Sidebar() {
       setIsCreating(false)
       setNewBoardName('')
     }
+  }
+
+  const startRename = (id: string, currentName: string) => {
+    setRenamingId(id)
+    setRenameValue(currentName)
+    setTimeout(() => renameRef.current?.select(), 0)
+  }
+
+  const commitRename = async () => {
+    if (renamingId && renameValue.trim()) {
+      await renameBoard(renamingId, renameValue.trim())
+    }
+    setRenamingId(null)
   }
 
   return (
@@ -24,15 +42,38 @@ export default function Sidebar() {
       <nav className="sidebar-boards">
         <p className="sidebar-section-title">Mis tableros</p>
         {boards.map((board) => (
-          <button
-            key={board.id}
-            className={`sidebar-board-item ${activeBoardId === board.id ? 'sidebar-board-item--active' : ''}`}
-            onClick={() => setActiveBoard(board.id)}
-          >
-            {board.name}
-          </button>
+          renamingId === board.id ? (
+            <input
+              key={board.id}
+              ref={renameRef}
+              className="sidebar-rename-input"
+              value={renameValue}
+              onChange={e => setRenameValue(e.target.value)}
+              onBlur={commitRename}
+              onKeyDown={e => {
+                if (e.key === 'Enter') commitRename()
+                if (e.key === 'Escape') setRenamingId(null)
+              }}
+              autoFocus
+            />
+          ) : (
+            <button
+              key={board.id}
+              className={`sidebar-board-item ${activeBoardId === board.id ? 'sidebar-board-item--active' : ''}`}
+              onClick={() => setActiveBoard(board.id)}
+              onDoubleClick={() => startRename(board.id, board.name)}
+              title="Doble clic para renombrar"
+            >
+              {board.name}
+            </button>
+          )
         ))}
       </nav>
+
+      <button className="sidebar-theme-toggle" onClick={toggleTheme} title="Cambiar tema">
+        {theme === 'light' ? '🌙' : '☀️'}
+        <span>{theme === 'light' ? 'Modo oscuro' : 'Modo claro'}</span>
+      </button>
 
       {isCreating ? (
         <div className="sidebar-new-board-form">
@@ -100,6 +141,13 @@ export default function Sidebar() {
           transition: background 0.12s;
         }
         .sidebar-board-item:hover { background: rgba(0,0,0,0.05); }
+        .sidebar-rename-input {
+          width: 100%; padding: 6px 10px; border-radius: 8px;
+          border: 1.5px solid var(--color-primary); outline: none;
+          font-family: var(--font-sans); font-size: 13px;
+          background: var(--color-bg); color: var(--color-text);
+          margin-bottom: 2px;
+        }
         .sidebar-board-item--active {
           background: rgba(74,144,217,0.12);
           color: var(--color-primary);
@@ -124,6 +172,25 @@ export default function Sidebar() {
           width: 100%; padding: 6px 10px; border-radius: 6px;
           border: 1px solid var(--color-primary); outline: none;
           font-family: var(--font-sans); font-size: 13px;
+          background: transparent; color: var(--color-text);
+        }
+        .sidebar-theme-toggle {
+          display: flex; align-items: center; gap: 8px;
+          margin: 0 12px 8px;
+          padding: 8px 10px;
+          border: 1px solid var(--color-border);
+          border-radius: 8px;
+          background: transparent;
+          font-size: 12px; font-family: var(--font-sans);
+          color: var(--color-muted);
+          cursor: pointer;
+          transition: background 0.15s, color 0.15s;
+          width: calc(100% - 24px);
+        }
+        .sidebar-theme-toggle:hover {
+          background: rgba(74,144,217,0.1);
+          color: var(--color-primary);
+          border-color: var(--color-primary);
         }
       `}</style>
     </aside>
