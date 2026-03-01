@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { useBoardStore } from '../../store/boardStore'
 import { useUIStore } from '../../store/uiStore'
 import ColumnManagerModal from './ColumnManagerModal'
+import ArchiveModal from './ArchiveModal'
 
 interface Props {
   boardId: string
@@ -11,6 +12,7 @@ export default function BoardHeader({ boardId }: Props) {
   const { boards, activeBoardId } = useBoardStore()
   const { openSearch } = useUIStore()
   const [isColumnManagerOpen, setIsColumnManagerOpen] = useState(false)
+  const [isArchiveOpen, setIsArchiveOpen] = useState(false)
   const board = boards.find((b) => b.id === activeBoardId)
 
   return (
@@ -19,6 +21,9 @@ export default function BoardHeader({ boardId }: Props) {
         <h1 className="board-title">{board?.name ?? 'Tablero'}</h1>
       </div>
       <div className="board-header-right">
+        <button className="board-header-btn" onClick={() => setIsArchiveOpen(true)} title="Archivo">
+          📦
+        </button>
         <button className="board-header-btn" onClick={() => setIsColumnManagerOpen(true)} title="Administrar Columnas">
           ⚙️
         </button>
@@ -27,6 +32,13 @@ export default function BoardHeader({ boardId }: Props) {
         </button>
         <div className="board-header-avatar">MT</div>
       </div>
+
+      {isArchiveOpen && (
+        <ArchiveModal
+          boardId={boardId}
+          onClose={() => setIsArchiveOpen(false)}
+        />
+      )}
 
       {isColumnManagerOpen && (
         <ColumnManagerModal
